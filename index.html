@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trắc nghiệm Lịch sử 6</title>
+<style>
+body{
+    font-family: Arial, sans-serif;
+    margin:0;
+    background: linear-gradient(135deg,#4facfe,#00f2fe);
+}
+.container{
+    max-width:900px;
+    margin:auto;
+    padding:20px;
+}
+.card{
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.2);
+}
+h1{
+    text-align:center;
+}
+input, button{
+    padding:10px;
+    margin:5px 0;
+    width:100%;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+button{
+    background:#4facfe;
+    color:white;
+    border:none;
+    cursor:pointer;
+    font-weight:bold;
+}
+button:hover{
+    background:#007bff;
+}
+.question{
+    margin-bottom:15px;
+}
+.answers label{
+    display:block;
+    padding:8px;
+    border-radius:8px;
+    cursor:pointer;
+}
+.correct{
+    background:#c8f7c5;
+}
+.wrong{
+    background:#f7c5c5;
+}
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:15px;
+}
+th, td{
+    border:1px solid #ddd;
+    padding:8px;
+    text-align:center;
+}
+th{
+    background:#4facfe;
+    color:white;
+}
+.hidden{
+    display:none;
+}
+@media(max-width:600px){
+    h1{font-size:20px;}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<!-- MÀN HÌNH NHẬP -->
+<div id="startScreen" class="card">
+<h1>Trắc nghiệm Lịch sử 6</h1>
+<input type="text" id="name" placeholder="Nhập họ tên">
+<input type="text" id="class" placeholder="Nhập lớp">
+<button onclick="startQuiz()">Bắt đầu</button>
+</div>
+
+<!-- QUIZ -->
+<div id="quizScreen" class="card hidden">
+<h2>Làm bài</h2>
+<form id="quizForm"></form>
+<button onclick="submitQuiz()">Nộp bài</button>
+</div>
+
+<!-- KẾT QUẢ -->
+<div id="resultScreen" class="card hidden">
+<h2>Kết quả</h2>
+<p id="score"></p>
+<div id="detail"></div>
+<button onclick="restart()">Làm lại</button>
+<button onclick="clearData()">Xóa bảng</button>
+
+<h3>Bảng tổng hợp</h3>
+<table id="table">
+<thead>
+<tr>
+<th>STT</th>
+<th>Họ tên</th>
+<th>Lớp</th>
+<th>Đúng</th>
+<th>Điểm</th>
+<th>Thời gian</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+
+</div>
+
+<script>
+
+const questions = [
+{q:"Xã hội nguyên thủy là gì?",
+a:["Xã hội có giai cấp","Xã hội chưa có giai cấp","Xã hội phong kiến","Xã hội hiện đại"],correct:1},
+{q:"Người tối cổ sống bằng gì?",
+a:["Nông nghiệp","Săn bắt hái lượm","Công nghiệp","Thương mại"],correct:1},
+{q:"Công cụ lao động đầu tiên của con người là gì?",
+a:["Sắt","Đá","Đồng","Gỗ"],correct:1},
+{q:"Người tinh khôn khác người tối cổ ở điểm nào?",
+a:["Biết dùng lửa","Biết trồng trọt","Có tư duy phát triển hơn","Biết săn bắt"],correct:2},
+{q:"Thị tộc là gì?",
+a:["Gia đình nhỏ","Nhóm người có quan hệ huyết thống","Làng xã","Nhà nước"],correct:1},
+{q:"Bộ lạc là gì?",
+a:["Một người","Nhiều thị tộc sống cùng nhau","Một gia đình","Một quốc gia"],correct:1},
+{q:"Người nguyên thủy phát hiện ra điều gì quan trọng?",
+a:["Sắt","Lửa","Máy móc","Điện"],correct:1},
+{q:"Sự xuất hiện của kim loại dẫn đến điều gì?",
+a:["Xã hội bình đẳng","Phân hóa giàu nghèo","Không thay đổi","Mọi người giống nhau"],correct:1},
+{q:"Người nguyên thủy sống ở đâu?",
+a:["Nhà cao tầng","Hang động","Chung cư","Biệt thự"],correct:1},
+{q:"Nghề chính của người nguyên thủy là gì?",
+a:["Công nghiệp","Săn bắt hái lượm","Buôn bán","Dịch vụ"],correct:1}
+];
+
+let userName="", userClass="";
+
+function startQuiz(){
+    userName=document.getElementById("name").value;
+    userClass=document.getElementById("class").value;
+    if(!userName || !userClass){
+        alert("Vui lòng nhập đầy đủ!");
+        return;
+    }
+    document.getElementById("startScreen").classList.add("hidden");
+    document.getElementById("quizScreen").classList.remove("hidden");
+    loadQuestions();
+}
+
+function loadQuestions(){
+    const form=document.getElementById("quizForm");
+    form.innerHTML="";
+    questions.forEach((q,i)=>{
+        let html=`<div class="question">
+        <p>${i+1}. ${q.q}</p>`;
+        q.a.forEach((ans,j)=>{
+            html+=`
+            <div class="answers">
+            <label>
+            <input type="radio" name="q${i}" value="${j}">
+            ${ans}
+            </label>
+            </div>`;
+        });
+        html+="</div>";
+        form.innerHTML+=html;
+    });
+}
+
+function submitQuiz(){
+    let correct=0;
+    let detailHTML="";
+    questions.forEach((q,i)=>{
+        let chosen=document.querySelector(`input[name="q${i}"]:checked`);
+        let answer = chosen ? parseInt(chosen.value) : -1;
+        if(answer===q.correct) correct++;
+
+        detailHTML+=`<p>Câu ${i+1}: ${answer===q.correct ? "✔️ Đúng" : "❌ Sai"}</p>`;
+    });
+
+    let score=(correct/10*10).toFixed(1);
+
+    document.getElementById("quizScreen").classList.add("hidden");
+    document.getElementById("resultScreen").classList.remove("hidden");
+
+    document.getElementById("score").innerHTML=
+    `Họ tên: ${userName} - Lớp: ${userClass}<br>
+     Số câu đúng: ${correct}/10<br>
+     Điểm: ${score}`;
+
+    document.getElementById("detail").innerHTML=detailHTML;
+
+    saveResult(correct,score);
+    loadTable();
+}
+
+function saveResult(correct,score){
+    let data=JSON.parse(localStorage.getItem("quizData"))||[];
+    data.push({
+        name:userName,
+        class:userClass,
+        correct:correct,
+        score:score,
+        time:new Date().toLocaleString()
+    });
+    localStorage.setItem("quizData",JSON.stringify(data));
+}
+
+function loadTable(){
+    let data=JSON.parse(localStorage.getItem("quizData"))||[];
+    let tbody=document.querySelector("#table tbody");
+    tbody.innerHTML="";
+    data.forEach((d,i)=>{
+        tbody.innerHTML+=`
+        <tr>
+        <td>${i+1}</td>
+        <td>${d.name}</td>
+        <td>${d.class}</td>
+        <td>${d.correct}</td>
+        <td>${d.score}</td>
+        <td>${d.time}</td>
+        </tr>`;
+    });
+}
+
+function restart(){
+    location.reload();
+}
+
+function clearData(){
+    localStorage.removeItem("quizData");
+    loadTable();
+}
+
+</script>
+
+</body>
+</html>
